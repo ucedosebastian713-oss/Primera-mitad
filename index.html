@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>HT PREDICTOR - FÓRMULA OFICIAL</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        :root { --bg: #ffffff; --accent: #cc0000; --text: #1a1a1a; --gray: #f4f4f4; }
+        * { box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+        body { background: var(--gray); color: var(--text); margin: 0; padding: 10px; }
+        .app-container { max-width: 500px; margin: 0 auto; background: #fff; border-radius: 15px; padding: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); border-top: 6px solid var(--accent); }
+        h1 { text-align: center; font-size: 1.4rem; color: var(--accent); font-weight: 900; margin-bottom: 20px; border-bottom: 1px solid #eee; padding-bottom: 10px; }
+        .box { background: #fff; border: 1px solid #ddd; border-radius: 10px; padding: 10px; margin-bottom: 15px; }
+        label { display: block; font-size: 0.7rem; font-weight: bold; color: #666; text-transform: uppercase; margin-bottom: 5px; }
+        textarea { width: 100%; height: 60px; border: none; font-size: 0.75rem; outline: none; resize: none; background: transparent; }
+        .btn-load { background: var(--accent); color: white; border: none; width: 100%; padding: 16px; border-radius: 10px; font-weight: bold; cursor: pointer; text-transform: uppercase; font-size: 0.9rem; }
+        .selectors { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 15px 0; }
+        .sel-item { background: #fff; border: 2px solid var(--accent); border-radius: 10px; padding: 6px; }
+        select { width: 100%; border: none; font-weight: bold; font-size: 0.95rem; outline: none; }
+        .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+        .card { background: #fff; border: 1px solid #eee; border-radius: 15px; padding: 12px 5px; text-align: center; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+        .card span { display: block; font-size: 0.6rem; font-weight: 800; color: #777; margin-bottom: 8px; text-transform: uppercase; }
+        .circle-box { position: relative; width: 65px; height: 65px; margin: 0 auto; }
+        svg { transform: rotate(-90deg); width: 65px; height: 65px; }
+        circle { fill: none; stroke-width: 7; stroke-linecap: round; }
+        .val { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 1rem; font-weight: 800; }
+        .analysis-box { background: #fff; border: 1px solid #eee; border-radius: 15px; padding: 15px; margin-top: 15px; }
+        .analysis-box h3 { margin: 0 0 12px 0; font-size: 0.8rem; color: var(--accent); text-transform: uppercase; border-left: 4px solid var(--accent); padding-left: 10px; }
+        .top-list { margin: 0; padding: 0; list-style: none; }
+        .top-list li { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #f8f8f8; font-size: 0.85rem; }
+        .top-list b { color: var(--accent); font-size: 0.9rem; }
+        .footer { display: flex; gap: 10px; margin-top: 20px; }
+        .btn-action { flex: 1; padding: 12px; border-radius: 10px; border: none; font-weight: bold; cursor: pointer; color: white; }
+    </style>
+</head>
+<body>
+
+<div class="app-container" id="capture-area">
+    <h1>HT PREDICTOR PRO</h1>
+    
+    <div class="box"><label>TABLA LOCAL (HT)</label><textarea id="dataL" placeholder="Pega tabla local aquí..."></textarea></div>
+    <div class="box"><label>TABLA VISITA (HT)</label><textarea id="dataV" placeholder="Pega tabla visita aquí..."></textarea></div>
+    
+    <button class="btn-load" onclick="process()">CALCULAR POISSON HT</button>
+
+    <div class="selectors">
+        <div class="sel-item"><select id="selL" onchange="run()"></select></div>
+        <div class="sel-item"><select id="selV" onchange="run()"></select></div>
+    </div>
+
+    <div class="grid">
+        <div class="card"><span>Local 1T</span><div class="circle-box"><svg><circle stroke="#f0f0f0" cx="32" cy="32" r="28"></circle><circle id="c-l" cx="32" cy="32" r="28" style="stroke-dasharray:176; stroke-dashoffset:176; transition:1.5s;"></circle></svg><div class="val" id="v-l">0%</div></div></div>
+        <div class="card"><span>Empate 1T</span><div class="circle-box"><svg><circle stroke="#f0f0f0" cx="32" cy="32" r="28"></circle><circle id="c-e" cx="32" cy="32" r="28" style="stroke-dasharray:176; stroke-dashoffset:176; transition:1.5s;"></circle></svg><div class="val" id="v-e">0%</div></div></div>
+        <div class="card"><span>Visita 1T</span><div class="circle-box"><svg><circle stroke="#f0f0f0" cx="32" cy="32" r="28"></circle><circle id="c-v" cx="32" cy="32" r="28" style="stroke-dasharray:176; stroke-dashoffset:176; transition:1.5s;"></circle></svg><div class="val" id="v-v">0%</div></div></div>
+        <div class="card"><span>+0.5 HT</span><div class="circle-box"><svg><circle stroke="#f0f0f0" cx="32" cy="32" r="28"></circle><circle id="c-o05" cx="32" cy="32" r="28" style="stroke-dasharray:176; stroke-dashoffset:176; transition:1.5s;"></circle></svg><div class="val" id="v-o05">0%</div></div></div>
+        <div class="card"><span>+1.5 HT</span><div class="circle-box"><svg><circle stroke="#f0f0f0" cx="32" cy="32" r="28"></circle><circle id="c-o15" cx="32" cy="32" r="28" style="stroke-dasharray:176; stroke-dashoffset:176; transition:1.5s;"></circle></svg><div class="val" id="v-o15">0%</div></div></div>
+        <div class="card"><span>Ambos 1T</span><div class="circle-box"><svg><circle stroke="#f0f0f0" cx="32" cy="32" r="28"></circle><circle id="c-bs" cx="32" cy="32" r="28" style="stroke-dasharray:176; stroke-dashoffset:176; transition:1.5s;"></circle></svg><div class="val" id="v-bs">0%</div></div></div>
+    </div>
+
+    <div class="analysis-box">
+        <h3>Top 5 Resultados HT</h3>
+        <ul class="top-list" id="m-list"></ul>
+    </div>
+
+    <div class="footer">
+        <button class="btn-action" style="background:#28a745" onclick="takeShot()">DESCARGAR FOTO</button>
+        <button class="btn-action" style="background:#6c757d" onclick="location.reload()">RESET</button>
+    </div>
+</div>
+
+<script>
+    let dL = {}, dV = {}, promL=0, promV=0;
+
+    function process() {
+        const txtL = document.getElementById('dataL').value;
+        const txtV = document.getElementById('dataV').value;
+        if(!txtL || !txtV) return;
+
+        const resL = parseTable(txtL);
+        const resV = parseTable(txtV);
+
+        dL = resL.teams; promL = resL.avg; 
+        dV = resV.teams; promV = resV.avg;
+
+        const sL = document.getElementById('selL');
+        const sV = document.getElementById('selV');
+        sL.innerHTML = ""; sV.innerHTML = "";
+
+        Object.keys(dL).sort().forEach(n => sL.innerHTML += `<option value="${n}">${n}</option>`);
+        Object.keys(dV).sort().forEach(n => sV.innerHTML += `<option value="${n}">${n}</option>`);
+        run();
+    }
+
+    function parseTable(txt) {
+        let teams = {}, tGF=0, tPJ=0;
+        txt.split('\n').forEach(line => {
+            let c = line.trim().split(/\s+/);
+            if(c.length >= 8) {
+                let pjIdx = c.findIndex((v, i) => i > 0 && !isNaN(v));
+                let name = c.slice(1, pjIdx).join(" ");
+                let pj = parseInt(c[pjIdx]), gf = parseInt(c[pjIdx+4]), gc = parseInt(c[pjIdx+5]);
+                if(!isNaN(pj) && pj > 0) {
+                    teams[name] = { an: gf/pj, re: gc/pj };
+                    tGF += gf; tPJ += pj;
+                }
+            }
+        });
+        return { teams, avg: tGF/tPJ };
+    }
+
+    function run() {
+        const nL = document.getElementById('selL').value;
+        const nV = document.getElementById('selV').value;
+        const eqL = dL[nL]; const eqV = dV[nV];
+
+        // APLICANDO TU FÓRMULA EXACTA: xL = AtaqueL * DefensaV * PromedioLiga
+        // AtaqueL = GolesAn L / Promedio Goles Liga
+        // DefensaV = GolesRec V / Promedio Goles Liga
+        let xL = (eqL.an / promL) * (eqV.re / promV) * promL;
+        let xV = (eqV.an / promV) * (eqL.re / promL) * promV;
+
+        let pL=0, pE=0, pV=0, o05=0, o15=0, bs=0, m=[];
+        for(let i=0; i<5; i++) {
+            for(let j=0; j<5; j++) {
+                let p = (Math.exp(-xL)*Math.pow(xL,i)/f(i))*(Math.exp(-xV)*Math.pow(xV,j)/f(j));
+                if(i>j) pL+=p; else if(i==j) pE+=p; else pV+=p;
+                if(i+j>0.5) o05+=p; if(i+j>1.5) o15+=p; if(i>0 && j>0) bs+=p;
+                m.push({s:`${i}-${j}`, p:p});
+            }
+        }
+        
+        // Renderizado
+        setCircle('l', pL); setCircle('e', pE); setCircle('v', pV);
+        setCircle('o05', o05); setCircle('o15', o15); setCircle('bs', bs);
+
+        m.sort((a,b)=>b.p-a.p);
+        const list = document.getElementById('m-list'); list.innerHTML = "";
+        m.slice(0,5).forEach(x => list.innerHTML += `<li><span>Marcador HT ${x.s}</span><b>${(x.p*100).toFixed(1)}%</b></li>`);
+    }
+
+    function setCircle(id, val) {
+        let p = Math.round(val*100);
+        document.getElementById('v-'+id).innerText = p + "%";
+        let dash = 176 - (176 * (p/100));
+        let c = document.getElementById('c-'+id);
+        c.style.strokeDashoffset = dash;
+        c.style.stroke = p > 60 ? "#28a745" : p > 35 ? "#ffc107" : "#cc0000";
+    }
+
+    function f(n) { let r=1; for(let i=2; i<=n; i++) r*=i; return r; }
+    function takeShot() { html2canvas(document.getElementById('capture-area')).then(c => { let a=document.createElement('a'); a.download='Ucedo_Poisson_HT.png'; a.href=c.toDataURL(); a.click(); }); }
+</script>
+</body>
+</html>
